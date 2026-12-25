@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Private Vernissage</title>
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Newsreader;src:url(fonts/newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px 16px 100px;background:linear-gradient(0deg,#3f2517,#6b4229 70px,#2a1613 76px,#4c1f27 77px,#642c35);color:#fff6f4;font:17px/1.5 "Instrument Sans",system-ui,sans-serif}
+form{width:min(100%,400px);display:grid;gap:14px}h1{font:500 clamp(36px,9vw,48px)/1.08 Newsreader,Georgia,serif;margin:0}p{margin:0 0 8px;color:#f3dcda}label{font-weight:600;font-size:15px}
+input,button{font:inherit;min-height:50px;border-radius:4px;width:100%;padding:10px 14px}input{border:1.5px solid #fff6f4;background:#fff;color:#21171a}
+button{border:0;background:#f0cf3a;color:#2a1a08;font-weight:600;cursor:pointer}button:disabled{opacity:.7}:focus-visible{outline:3px solid #f0cf3a;outline-offset:3px}#e{min-height:26px;margin:0;color:#ffd9d2;font-weight:600}
+</style></head><body>
+<form id="f"><h1>Private Vernissage</h1><p>Mit dem Passwort aus Ihrer Einladung öffnen Sie die Ausstellung.</p>
+<label for="p">Passwort</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="e" required>
+<button id="b">Ausstellung öffnen</button><p id="e" role="alert"></p><noscript>Bitte aktivieren Sie JavaScript.</noscript></form>
+<script>
+{
+const SALZ='bNyMPMKN19QnvapbOfGj6w==',RUNDEN=1000000,$=i=>document.getElementById(i),u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const hol=async(k,f)=>{const r=await fetch('daten/'+f);if(!r.ok)throw Error('netz');const d=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))};
+const imp=roh=>crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt']);
+async function auf(k){
+ const s=JSON.parse(new TextDecoder().decode(await hol(k,'0.bin'))),urls={};
+ window.TRESOR={json:async p=>JSON.parse(new TextDecoder().decode(await hol(k,s.dateien[p]))),
+  url:p=>urls[p]??=hol(k,s.dateien[p]).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete urls[p];throw e})};
+ document.open();document.write(s.html);document.close()
+}
+$('f').onsubmit=async e=>{e.preventDefault();const b=$('b');b.disabled=true;b.textContent='Wird geöffnet';$('e').textContent='';
+ try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim()),'PBKDF2',false,['deriveBits']);
+  const roh=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:u8(SALZ),iterations:RUNDEN},m,256));
+  await auf(await imp(roh));try{sessionStorage.setItem('v'+SALZ,btoa(String.fromCharCode(...roh)))}catch{}
+ }catch(x){b.disabled=false;b.textContent='Ausstellung öffnen';$('e').textContent=x.name==='OperationError'?'Das Passwort stimmt nicht. Bitte noch einmal versuchen.':'Die Ausstellung konnte nicht geladen werden. Bitte Verbindung prüfen.';$('p').select()}};
+/* im selben Tab nicht erneut fragen */
+(async()=>{let v;try{v=sessionStorage.getItem('v'+SALZ)}catch{}if(v)try{await auf(await imp(u8(v)))}catch{}})();
+}
+</script></body></html>
