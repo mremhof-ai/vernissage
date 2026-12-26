@@ -15,7 +15,7 @@ button{border:0;background:#f0cf3a;color:#2a1a08;font-weight:600;cursor:pointer}
 <script>
 {
 const SALZ='1MDxTjwOPanAm0bv+OWy3A==',RUNDEN=1000000,$=i=>document.getElementById(i),u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const hol=async(k,f)=>{const r=await fetch('daten/'+f);if(!r.ok)throw Error('netz');const d=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))};
+const hol=async(k,f)=>{const r=await fetch('daten/'+f,f==='0.bin'?{cache:'no-store'}:{});if(!r.ok)throw Error('netz');const d=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))};
 const imp=roh=>crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt']);
 async function auf(k){
  const s=JSON.parse(new TextDecoder().decode(await hol(k,'0.bin'))),urls={};
@@ -24,7 +24,7 @@ async function auf(k){
  document.open();document.write(s.html);document.close()
 }
 $('f').onsubmit=async e=>{e.preventDefault();const b=$('b');b.disabled=true;b.textContent='Wird geöffnet';$('e').textContent='';
- try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim()),'PBKDF2',false,['deriveBits']);
+ try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.trim().toLowerCase().replace(/[\s\u2010-\u2015-]+/g,'-')),'PBKDF2',false,['deriveBits']);
   const roh=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:u8(SALZ),iterations:RUNDEN},m,256));
   await auf(await imp(roh));try{sessionStorage.setItem('v'+SALZ,btoa(String.fromCharCode(...roh)))}catch{}
  }catch(x){b.disabled=false;b.textContent='Ausstellung öffnen';$('e').textContent=x.name==='OperationError'?'Das Passwort stimmt nicht. Bitte noch einmal versuchen.':'Die Ausstellung konnte nicht geladen werden. Bitte Verbindung prüfen.';$('p').select()}};
