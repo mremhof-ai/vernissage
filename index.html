@@ -14,7 +14,7 @@ button{border:0;background:#f0cf3a;color:#2a1a08;font-weight:600;cursor:pointer}
 <button id="b">Ausstellung öffnen</button><p id="e" role="alert"></p><noscript>Bitte aktivieren Sie JavaScript.</noscript></form>
 <script>
 {
-const SALZ='bNyMPMKN19QnvapbOfGj6w==',RUNDEN=1000000,$=i=>document.getElementById(i),u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const SALZ='1MDxTjwOPanAm0bv+OWy3A==',RUNDEN=1000000,$=i=>document.getElementById(i),u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const hol=async(k,f)=>{const r=await fetch('daten/'+f);if(!r.ok)throw Error('netz');const d=new Uint8Array(await r.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},k,d.slice(12))};
 const imp=roh=>crypto.subtle.importKey('raw',roh,'AES-GCM',false,['decrypt']);
 async function auf(k){
